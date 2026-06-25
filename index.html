@@ -165,6 +165,7 @@
       <p>بخشِ یک تمام شد — ممنون از دقتتان. این بخش کمی متفاوت است. لازم نیست همه‌چیز را کامل بنویسید؛ این سؤال‌ها را بخوانید، چند لحظه به آن‌ها فکر کنید، و هرچه به ذهنتان رسید یادداشت کنید.</p>
       <p>گفتگوی اصلیِ ما درباره‌ی این‌ها رودررو و در جلسه‌ی حضوری خواهد بود؛ این یادداشت‌ها فقط کمک می‌کنند آن گفتگو پربارتر باشد.</p>
       <button class="cta" id="toS2Btn">ادامه به بخشِ دوم</button>
+      <p class="note" style="margin-top:18px"><a id="backToS1" href="#" style="color:var(--gold-light);text-decoration:underline;cursor:pointer">بازگشت به بخشِ یک برای تکمیل یا ویرایش</a></p>
     </div>
   </div>
 </section>
@@ -173,7 +174,7 @@
 <section class="screen" id="screen-s2">
   <div class="progress">
     <div class="progress-inner">
-      <div class="count"><b id="s2done">۰</b> از <span id="s2total">۱۴</span></div>
+      <div class="count"><b id="s2done">۰</b> از <span id="s2total">۱۵</span></div>
       <div class="bar"><span id="s2bar"></span></div>
       <div class="saved-pill" id="s2saved">ذخیره شد</div>
     </div>
@@ -275,7 +276,8 @@ const sectionTwo = [
     "از من دقیقاً چه انتظاری دارید؟ کجا بیشتر از همه به کمک نیاز دارید؟",
     "در کدام بخش‌ها ترجیح می‌دهید خودتان مستقیم دخیل باشید، و کجا را راحت‌تر می‌سپارید؟",
     "اگر در میانه‌ی کار به این نتیجه برسید که مسیر باید عوض شود، آن تصمیم را چطور می‌گیرید؟",
-    "ارتباط و گزارش‌دهی را چطور دوست دارید — هرروز، هفتگی، در جلسه، روی پیام؟ سرعتِ کارِ ایده‌آلتان چیست؟"
+    "ارتباط و گزارش‌دهی را چطور دوست دارید — هرروز، هفتگی، در جلسه، روی پیام؟ سرعتِ کارِ ایده‌آلتان چیست؟",
+    "فرض کنید فردا صبح از خواب بیدار می‌شوید و می‌شنوید که در ایران صلح برقرار شده، همه‌چیز به حالتِ عادی برگشته، و ایران به کشوری ایده‌آل تبدیل شده است. بعد از شنیدنِ این خبر، چه تصمیمی می‌گیرید؟"
   ]}
 ];
 
@@ -355,25 +357,31 @@ function show(name){
 }
 document.getElementById("startBtn").onclick = ()=>show("s1");
 document.getElementById("toS2Btn").onclick = ()=>show("s2");
+document.getElementById("backToS1").onclick = (e)=>{ e.preventDefault(); show("s1"); };
 
 /* ---------- Submit ---------- */
 function collect(fields){
   return fields.map(f=>({n:Number(f.dataset.n), q:f.dataset.q, a:f.value.trim()})).filter(r=>r.a.length>0);
 }
-async function send(rows, sectionName){
-  if(SUBMIT_URL.indexOf("PASTE_")===0){ return true; } // not configured yet → preview mode
-  await fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:JSON.stringify({section:sectionName, submittedAt:new Date().toISOString(), rows})});
-  return true;
+function send(rows, sectionName){
+  if(SUBMIT_URL.indexOf("PASTE_")===0){ return Promise.resolve(); } // not configured yet → preview mode
+  // Apps Script responds with a redirect; with no-cors the response is opaque, so we can't read it.
+  // Fire the request and resolve as soon as it settles OR after a short timeout — never hang.
+  const req = fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", keepalive:true,
+    body:JSON.stringify({section:sectionName, submittedAt:new Date().toISOString(), rows})}).catch(()=>{});
+  return Promise.race([req, new Promise(r=>setTimeout(r, 4000))]);
 }
 function wireSubmit(btnId, errId, fields, sectionName, onDone){
   const btn=document.getElementById(btnId), err=document.getElementById(errId);
+  const label=btn.textContent;
   btn.onclick = async ()=>{
     err.style.display="none";
     const rows=collect(fields);
     if(rows.length===0 && !confirm("هنوز چیزی ننوشته‌اید. مطمئنید می‌خواهید ادامه دهید؟")) return;
-    const label=btn.textContent; btn.disabled=true; btn.textContent="در حالِ ثبت…";
+    btn.disabled=true; btn.textContent="در حالِ ثبت…";
     try{ await send(rows, sectionName); onDone(); }
-    catch(e){ err.style.display="block"; btn.disabled=false; btn.textContent=label; }
+    catch(e){ err.style.display="block"; }
+    finally{ btn.disabled=false; btn.textContent=label; }
   };
 }
 wireSubmit("s1submit","s1err",s1fields,"بخش یک", ()=>show("bridge"));
