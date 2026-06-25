@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای برنامه‌ریزی استراتژیک</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --imperial:#3a2a5c;
+    --imperial-deep:#281c40;
+    --imperial-soft:#4d3a73;
+    --gold:#b89150;
+    --gold-light:#d9bd86;
+    --ivory:#f7f3ef;
+    --ivory-card:#fffdf9;
+    --ink:#2b2535;
+    --ink-soft:#6f6678;
+    --line:rgba(184,145,80,.35);
+    --display:'Markazi Text','Vazirmatn',Tahoma,serif;
+    --body:'Vazirmatn',Tahoma,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ivory);color:var(--ink);font-family:var(--body);
+    font-weight:400;line-height:1.9;font-size:17px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}
+  .screen{display:none}
+  .screen.active{display:block;animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- Cover / interstitial panels ---------- */
+  .panel{
+    background:radial-gradient(125% 100% at 50% 0%, var(--imperial) 0%, var(--imperial-deep) 100%);
+    color:var(--ivory);min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:48px 22px;text-align:center;
+  }
+  .panel-inner{max-width:620px}
+  .frame{
+    border:1px solid rgba(217,189,134,.32);padding:52px 34px 46px;position:relative;
+  }
+  .frame::before,.frame::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--gold-light)}
+  .frame::before{top:-5px;right:-5px;border-left:none;border-bottom:none}
+  .frame::after{bottom:-5px;left:-5px;border-right:none;border-top:none}
+  .seal{font-family:var(--display);font-weight:600;font-size:24px;color:var(--gold-light);letter-spacing:.05em;margin-bottom:16px;opacity:.9}
+  .panel h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,7.5vw,56px);line-height:1.08;margin-bottom:8px}
+  .panel .sub{font-family:var(--display);font-weight:400;font-size:clamp(19px,4vw,26px);color:var(--gold-light);margin-bottom:24px;letter-spacing:.02em}
+  .rule-gold{height:1px;width:60px;background:var(--gold);margin:0 auto 22px;opacity:.85}
+  .panel p{font-size:16px;line-height:2.05;color:rgba(247,243,239,.86);font-weight:300;margin-bottom:16px}
+  .panel p.note{font-size:14.5px;color:rgba(217,189,134,.85);font-weight:400;margin-top:22px;margin-bottom:0}
+  .cta{
+    font-family:var(--body);font-size:15.5px;font-weight:500;cursor:pointer;margin-top:30px;
+    padding:13px 38px;border-radius:3px;border:1px solid var(--gold);
+    background:var(--gold);color:var(--imperial-deep);transition:all .2s ease;
+  }
+  .cta:hover{background:var(--gold-light)}
+  .cta:disabled{opacity:.6;cursor:default}
+
+  /* ---------- Progress ---------- */
+  .progress{position:sticky;top:0;z-index:20;background:rgba(247,243,239,.93);backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--line)}
+  .progress-inner{max-width:760px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+  .bar{flex:1;height:3px;background:rgba(184,145,80,.18);border-radius:2px;overflow:hidden}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--imperial-soft),var(--gold));transition:width .4s ease}
+  .count{font-size:13px;color:var(--ink-soft);white-space:nowrap;font-weight:500}
+  .count b{color:var(--gold);font-weight:600}
+  .saved-pill{font-size:12px;color:var(--imperial-soft);white-space:nowrap;opacity:0;transition:opacity .3s ease}
+  .saved-pill.show{opacity:1}
+
+  /* ---------- Section header ---------- */
+  .sec-head{padding:42px 0 6px}
+  .sec-head .label{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.16em;color:var(--gold)}
+  .part-head{padding:40px 0 4px}
+  .eyebrow{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.16em;color:var(--gold);margin-bottom:6px}
+  .part-head h2{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,36px);color:var(--imperial);line-height:1.15}
+  .part-rule{height:1px;background:var(--line);margin:16px 0 4px}
+
+  /* ---------- Entry ---------- */
+  .entry{padding:24px 0}
+  .entry-head{display:flex;align-items:baseline;gap:13px;margin-bottom:12px}
+  .num{font-family:var(--display);font-weight:600;font-size:22px;color:var(--gold);line-height:1;min-width:32px;flex-shrink:0;padding-top:2px}
+  .q{font-size:18px;line-height:1.75;color:var(--ink);font-weight:500}
+  .q em{font-style:normal;color:var(--imperial);font-weight:600}
+  .field{
+    width:100%;background:var(--ivory-card);border:1px solid var(--line);border-radius:3px;
+    padding:14px 15px;font-family:var(--body);font-size:16px;line-height:1.95;color:var(--ink);
+    resize:none;overflow:hidden;min-height:60px;transition:border-color .25s,box-shadow .25s,background .25s;
+  }
+  .field::placeholder{color:#c2b6a4}
+  .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,145,80,.13);background:#fff}
+
+  /* ---------- Footer action ---------- */
+  .foot{padding:30px 0 70px;text-align:center}
+  .foot .rule-gold{margin-bottom:24px}
+  .foot .hint{font-size:14px;color:var(--ink-soft);margin-bottom:18px}
+  .foot button{
+    font-family:var(--body);font-size:15.5px;font-weight:500;cursor:pointer;
+    padding:14px 40px;border-radius:3px;border:1px solid var(--gold);
+    background:var(--imperial);color:var(--ivory);transition:all .2s ease;
+  }
+  .foot button:hover{background:var(--imperial-soft)}
+  .foot button:disabled{opacity:.6;cursor:default}
+  .foot .err{color:#9a3535;font-size:14px;margin-top:14px;display:none}
+
+  @media (max-width:560px){
+    body{font-size:16px}
+    .panel{padding:36px 16px}
+    .frame{padding:40px 20px 34px}
+    .num{font-size:20px;min-width:26px}
+    .saved-pill{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN: INTRO ===== -->
+<section class="screen panel active" id="screen-intro">
+  <div class="panel-inner">
+    <div class="frame">
+      <div class="seal">۰۰</div>
+      <h1>راهنمای برنامه‌ریزی استراتژیک</h1>
+      <div class="sub">فاز صفر · کشفِ ایده و چشم‌انداز</div>
+      <div class="rule-gold"></div>
+      <p>برای اینکه بتوانیم این برند را همان‌طور که در ذهن شماست بسازیم، اول باید آن را خوب بشناسیم. این صفحه جای آن است که ایده‌تان را روی کاغذ بیاورید. جوابِ درست و غلطی وجود ندارد؛ هرچه صادقانه‌تر و کامل‌تر بنویسید، طراحیِ ما دقیق‌تر می‌شود. اگر سؤالی را نمی‌خواهید پاسخ دهید، ساده بنویسید «مایل به پاسخ نیستم».</p>
+      <p>این گفتگو دو بخش دارد. <b style="color:var(--ivory);font-weight:500">بخشِ یک</b> را همین‌جا و با حوصله بنویسید؛ <b style="color:var(--ivory);font-weight:500">بخشِ دوم</b> پس از آن باز می‌شود و آماده‌سازی برای دیدارِ حضوریِ ماست.</p>
+      <p class="note">هر چه می‌نویسید روی همین دستگاه ذخیره می‌شود. می‌توانید هر زمان برگردید و ادامه دهید.</p>
+      <button class="cta" id="startBtn">شروعِ بخشِ یک</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREEN: SECTION ONE ===== -->
+<section class="screen" id="screen-s1">
+  <div class="progress">
+    <div class="progress-inner">
+      <div class="count"><b id="s1done">۰</b> از <span id="s1total">۳۹</span></div>
+      <div class="bar"><span id="s1bar"></span></div>
+      <div class="saved-pill" id="s1saved">ذخیره شد</div>
+    </div>
+  </div>
+  <main class="wrap">
+    <div class="sec-head"><span class="label">بخشِ یک</span></div>
+    <div id="s1entries"></div>
+    <div class="foot">
+      <div class="rule-gold"></div>
+      <p class="hint">هر وقت آماده بودید، پاسخ‌های بخشِ یک را ثبت کنید تا به بخشِ دوم برویم.</p>
+      <button id="s1submit">پاسخ‌های بخشِ یک را ثبت می‌کنم و ادامه می‌دهم</button>
+      <div class="err" id="s1err">ارسال انجام نشد. پاسخ‌هایتان روی این دستگاه محفوظ است؛ دوباره تلاش کنید.</div>
+    </div>
+  </main>
+</section>
+
+<!-- ===== SCREEN: BRIDGE ===== -->
+<section class="screen panel" id="screen-bridge">
+  <div class="panel-inner">
+    <div class="frame">
+      <div class="seal">۰۰</div>
+      <h1>بخشِ دوم</h1>
+      <div class="sub">آماده‌سازی برای دیدارِ حضوری</div>
+      <div class="rule-gold"></div>
+      <p>بخشِ یک تمام شد — ممنون از دقتتان. این بخش کمی متفاوت است. لازم نیست همه‌چیز را کامل بنویسید؛ این سؤال‌ها را بخوانید، چند لحظه به آن‌ها فکر کنید، و هرچه به ذهنتان رسید یادداشت کنید.</p>
+      <p>گفتگوی اصلیِ ما درباره‌ی این‌ها رودررو و در جلسه‌ی حضوری خواهد بود؛ این یادداشت‌ها فقط کمک می‌کنند آن گفتگو پربارتر باشد.</p>
+      <button class="cta" id="toS2Btn">ادامه به بخشِ دوم</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREEN: SECTION TWO ===== -->
+<section class="screen" id="screen-s2">
+  <div class="progress">
+    <div class="progress-inner">
+      <div class="count"><b id="s2done">۰</b> از <span id="s2total">۱۴</span></div>
+      <div class="bar"><span id="s2bar"></span></div>
+      <div class="saved-pill" id="s2saved">ذخیره شد</div>
+    </div>
+  </div>
+  <main class="wrap">
+    <div class="sec-head"><span class="label">بخشِ دو · برای گفتگوی حضوری</span></div>
+    <div id="s2entries"></div>
+    <div class="foot">
+      <div class="rule-gold"></div>
+      <p class="hint">وقتی یادداشت‌هایتان آماده شد، ثبتِ نهایی را بزنید.</p>
+      <button id="s2submit">ثبتِ نهایی</button>
+      <div class="err" id="s2err">ارسال انجام نشد. پاسخ‌هایتان روی این دستگاه محفوظ است؛ دوباره تلاش کنید.</div>
+    </div>
+  </main>
+</section>
+
+<!-- ===== SCREEN: DONE ===== -->
+<section class="screen panel" id="screen-done">
+  <div class="panel-inner">
+    <div class="frame">
+      <div class="seal">۰۰</div>
+      <h1>ثبت شد</h1>
+      <div class="rule-gold"></div>
+      <p>پاسخ‌های شما به دستِ ما رسید. برای دیدارِ حضوری هماهنگ می‌کنیم تا ادامه‌ی مسیر را با هم پیش ببریم.</p>
+      <p style="color:var(--gold-light);font-family:var(--display);font-size:22px;margin-top:8px">ممنون از وقت و صداقتتان.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ====== آدرسِ ثبت — URLِ Apps Script را اینجا بگذارید ====== */
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz8jG4MU6xRerTNp3gYV6kNOftISt0DPVmt75dq5a3KTY2m415fq8KV5zlIzJYgucaM_w/exec";
+/* ========================================================= */
+
+const sectionOne = [
+  {eyebrow:"بخش ۱", title:"پیشینه‌ی شما در این حرفه", qs:[
+    "چند سال و در چه نقش‌هایی در کسب‌وکار خانوادگیِ طلا و جواهر فعالیت داشتید؟ مسیرتان را برایم تعریف کنید.",
+    "در این حرفه بیشتر به چه چیزی شناخته می‌شدید؟ آن نقطه‌ی قوتی که مشتری‌ها به‌خاطرش سراغِ شما می‌آمدند چه بود؟",
+    "در طولِ این سال‌ها این حرفه چه تغییراتی کرد، و شما چطور خودتان را با آن تغییرات وفق دادید؟",
+    "یک معامله، یک قطعه، یا یک تجربه‌ای که در کارتان به آن افتخار می‌کنید کدام بود و چرا؟",
+    "چه چیزی در این کار هنوز برایتان جذاب است و به شما انرژی می‌دهد؟",
+    "کدام بخش از اداره‌کردنِ این کسب‌وکار را کمتر از همه دوست دارید، و این موضوع چطور روی نحوه‌ی مدیریتش اثر گذاشته است؟",
+    "چه باوری درباره‌ی این صنعت دارید که بیشترِ افرادِ همین صنعت با آن مخالف‌اند؟",
+    "در گفتگوی حضوری گفتید که با وجودِ شروع از نقطه‌ی صفر در کنارِ پدرتان، بعد از چند سال به مهره‌ای تأثیرگذار در آن کسب‌وکار تبدیل شدید. از نظرِ خودتان، آن نقطه‌ی تمایزِ شما نسبت به سایرین چه بود که چنین جایگاهی نزد پدر برایتان ساخت؟"
+  ]},
+  {eyebrow:"بخش ۲", title:"ایده‌ای که در ذهن دارید", qs:[
+    "آن مغازه و برندی را که در ذهن می‌بینید برایم تصویر کنید — وقتی مشتری وارد می‌شود، چه می‌بیند و چه حسی پیدا می‌کند؟",
+    "این برند قرار است چه چیزی باشد که جواهرفروشی‌های دیگر نیستند؟ تمایزش را در یک جمله چطور می‌گویید؟",
+    "اگر همه‌چیز خوب پیش برود، این کسب‌وکار را یک سال، سه سال و پنج سال بعد کجا می‌بینید؟",
+    "به کدام بخش از این ایده از همه بیشتر مطمئنید؟ و کدام بخشش هنوز در ذهنتان ابهام دارد؟",
+    "اگر مجبور بودید بین یک برندِ کوچک‌ترِ خیلی لوکس و خاص، یا یک مغازه‌ی بزرگ‌ترِ با مخاطبِ گسترده‌تر یکی را انتخاب کنید، کدام طرف می‌روید و چرا؟",
+    "اسم یا هویتی برای این برند در ذهن دارید؟ می‌خواهید اسم و ظاهرش چه حسی منتقل کند؟",
+    "موفقیت برای شما در این پروژه دقیقاً یعنی چه؟ از کجا می‌فهمید که کار «گرفته است»؟",
+    "هدفتان این است که روزی این کسب‌وکار را بفروشید، به کسِ دیگری بسپارید، یا برای همیشه خودتان آن را بگردانید؟",
+    "چه چیزی اگر اتفاق بیفتد، این کسب‌وکار را — حتی اگر سودآور بماند — یک شکست تلقی می‌کنید؟",
+    "اگر برندِ شما یک انسان بود، شخصیتش را چطور توصیف می‌کردید؟",
+    "چه چیزی هست که هرگز نمی‌خواهید به آن شناخته شوید، حتی اگر باعثِ رشدِ کسب‌وکار شود؟"
+  ]},
+  {eyebrow:"بخش ۳", title:"بازار و مشتری در کانادا", qs:[
+    "آن مشتری‌ای را که وارد می‌شود و یک قطعه می‌خرد توصیف کنید — کیست، چند سالش است، چرا امروز اینجاست؟",
+    "چه کسانی مشتریِ شما <em>نیستند</em>؟ چه کسی از شما خرید نمی‌کند؟",
+    "چرا یک مشتری باید شما را انتخاب کند، نه جواهرفروشی‌هایی که الان همین‌جا هستند؟",
+    "تا الان درباره‌ی بازارِ جواهر در کانادا چه چیزهایی فهمیده‌اید؟ چه چیزی برایتان غافلگیرکننده بود؟",
+    "این بازار چه فرق‌هایی با بازاری دارد که در ایران می‌شناختید؟",
+    "اگر بعد از باز کردنِ مغازه متوجه شدید مشتری‌هایی که می‌آیند با آن‌هایی که تصور می‌کردید فرق دارند، چطور واکنش نشان می‌دهید؟",
+    "چه چیزی در این بازار بیشتر از همه نگرانتان می‌کند؟",
+    "به نظرتان پیش از خرید، بیشترین ایرادها یا نگرانی‌هایی که از مشتریانِ احتمالی می‌شنوید چیست؟",
+    "آیا می‌دانید سه رقیبِ اصلیِ شما کدام‌اند، و هرکدام چه کاری را بهتر از شما انجام می‌دهند؟",
+    "چقدر فعالیتِ رقبا را زیر نظر دارید، و آخرین بار کِی بررسی‌شان کردید؟"
+  ]},
+  {eyebrow:"بخش ۴", title:"محصول و زنجیره‌ی تأمین", qs:[
+    "روندِ تأمینِ یک کالکشن از دبی یا ترکیه، از انتخاب تا رسیدنش به مغازه، چه مراحلی دارد؟",
+    "چرا دبی و ترکیه؟ چه چیزی این دو بازار را برای شما مناسب می‌کند؟ و چرا بازارِ تولیدِ ایران نه؟",
+    "دقیقاً چه محصولاتی قرار است وارد کنید؟ طلا، جواهرِ نگین‌دار، چه رنجِ قیمتی؟",
+    "قیمت‌گذاری در این کار چطور کار می‌کند؟ قیمتِ نهاییِ یک قطعه از چه اجزایی تشکیل می‌شود؟",
+    "حاشیه‌ی سود در بخش‌های مختلف چطور است؟ طلای آب‌شده در مقابلِ جواهرِ کارشده در مقابلِ نگین؟",
+    "اعتماد و اصالت در این کار چطور ساخته و تضمین می‌شود؟ مشتری از کجا مطمئن می‌شود؟",
+    "کارِ سفارشی، تعمیر و خدماتِ جانبی چه نقشی در درآمد دارند؟",
+    "موجودی در این کار چقدر سریع می‌چرخد؟ در ذهنِ شما، از خریدِ محصول تا رسیدنش به پشتِ ویترین و تا فروخته‌شدنش، چند روز یا ماه زمان می‌برد؟",
+    "بین داشتنِ موجودیِ بزرگ و متنوع که سرمایه‌ی زیادی را قفل می‌کند، یا موجودیِ کوچک‌ترِ دستچین‌شده و خاص، کدام فلسفه به شما نزدیک‌تر است؟",
+    "روابطِ تأمینتان در دبی و ترکیه الان در چه مرحله‌ای است؟ قطعی، در حالِ مذاکره، یا هنوز باید ساخته شود؟"
+  ]}
+];
+
+const sectionTwo = [
+  {eyebrow:"بخش ۵", title:"منابع، تعهد و نگاه به سرمایه‌گذاری", qs:[
+    "تا امروز برای این پروژه عملاً چه قدم‌هایی برداشته‌اید؟",
+    "تأمینِ مالیِ راه‌اندازی و دوامِ کسب‌وکار تا رسیدن به سوددهی را چطور می‌بینید؟",
+    "در این صنعت معمولاً فاصله‌ی بینِ استارتِ اولیه و رسیدن به نقطه‌ی سربه‌سر طولانی است؛ این فاصله را چطور برای خودتان در نظر گرفته‌اید؟",
+    "اگر سالِ اول کندتر از انتظار پیش برود، چطور با آن کنار می‌آیید؟ چه چیزی به شما می‌گوید صبر کنید و چه چیزی می‌گوید بازنگری کنید؟",
+    "بزرگ‌ترین ریسکِ حرفه‌ای که تا امروز پذیرفته‌اید چه بوده و نتیجه‌اش چه شد؟",
+    "غیر از خودتان، چه کسانی در تصمیمِ سرمایه‌گذاریِ این پروژه نقش دارند؟"
+  ]},
+  {eyebrow:"بخش ۶", title:"کار کردن با هم و تصمیم‌گیری", qs:[
+    "تصمیم‌های بزرگِ کاری‌تان را معمولاً چطور می‌گیرید — با حس، با عدد، با مشورت؟",
+    "تا حالا با مشاور یا شریک کار کرده‌اید؟ آن تجربه چطور بود — چه چیزش خوب بود و چه چیزش را دوست نداشتید؟",
+    "وقتی کسی که به او اعتماد دارید با شما مخالفت می‌کند، معمولاً چه می‌کنید؟",
+    "در چه بخش‌هایی از کسب‌وکار معمولاً تصمیمِ نهایی را صرفاً بر اساسِ نظرِ شخصیِ خودتان می‌گیرید؟ در این حوزه‌ها چقدر از دیگران مشورت می‌خواهید، و اگر مشورتی بگیرید، چقدر احتمال دارد نظرِ خودتان را بر آن ترجیح دهید؟",
+    "از من دقیقاً چه انتظاری دارید؟ کجا بیشتر از همه به کمک نیاز دارید؟",
+    "در کدام بخش‌ها ترجیح می‌دهید خودتان مستقیم دخیل باشید، و کجا را راحت‌تر می‌سپارید؟",
+    "اگر در میانه‌ی کار به این نتیجه برسید که مسیر باید عوض شود، آن تصمیم را چطور می‌گیرید؟",
+    "ارتباط و گزارش‌دهی را چطور دوست دارید — هرروز، هفتگی، در جلسه، روی پیام؟ سرعتِ کارِ ایده‌آلتان چیست؟"
+  ]}
+];
+
+const faDigits = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const pad = n => faDigits(String(n).padStart(2,"0"));
+const STORE = "teamrad-discovery-v1";
+
+let n = 0;
+const s1fields = [], s2fields = [];
+
+function render(groups, container, store){
+  groups.forEach(part=>{
+    const ph = document.createElement("div");
+    ph.className="part-head";
+    ph.innerHTML = `<div class="eyebrow">${part.eyebrow}</div><h2>${part.title}</h2><div class="part-rule"></div>`;
+    container.appendChild(ph);
+    part.qs.forEach(q=>{
+      n++;
+      const e = document.createElement("div");
+      e.className="entry";
+      e.innerHTML = `<div class="entry-head"><div class="num">${pad(n)}</div><div class="q">${q}</div></div>
+        <textarea class="field" rows="1" placeholder="بنویسید…" data-n="${n}" data-q="${q.replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')}" aria-label="پاسخ ${n}"></textarea>`;
+      container.appendChild(e);
+      store.push(e.querySelector("textarea"));
+    });
+  });
+}
+render(sectionOne, document.getElementById("s1entries"), s1fields);
+render(sectionTwo, document.getElementById("s2entries"), s2fields);
+
+document.getElementById("s1total").textContent = faDigits(s1fields.length);
+document.getElementById("s2total").textContent = faDigits(s2fields.length);
+
+function grow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px";}
+function progress(fields, doneEl, barEl){
+  const f = fields.filter(x=>x.value.trim()).length;
+  doneEl.textContent = faDigits(f);
+  barEl.style.width = (f/fields.length*100)+"%";
+  return f;
+}
+function refreshAll(){
+  progress(s1fields, s1done, s1bar);
+  progress(s2fields, s2done, s2bar);
+}
+const s1done=document.getElementById("s1done"), s1bar=document.getElementById("s1bar");
+const s2done=document.getElementById("s2done"), s2bar=document.getElementById("s2bar");
+
+let saveTimer=null;
+function persist(savedPillId){
+  try{
+    const data={screen:current};
+    [...s1fields,...s2fields].forEach(f=>{ if(f.value.trim()) data["q"+f.dataset.n]=f.value; });
+    localStorage.setItem(STORE, JSON.stringify(data));
+    const pill=document.getElementById(savedPillId);
+    if(pill){ pill.classList.add("show"); clearTimeout(saveTimer); saveTimer=setTimeout(()=>pill.classList.remove("show"),1400); }
+  }catch(e){}
+}
+function restore(){
+  try{
+    const data=JSON.parse(localStorage.getItem(STORE)||"{}");
+    [...s1fields,...s2fields].forEach(f=>{ const v=data["q"+f.dataset.n]; if(v){ f.value=v; grow(f);} });
+    return data.screen;
+  }catch(e){ return null; }
+}
+
+s1fields.forEach(f=>f.addEventListener("input",()=>{grow(f);progress(s1fields,s1done,s1bar);persist("s1saved");}));
+s2fields.forEach(f=>f.addEventListener("input",()=>{grow(f);progress(s2fields,s2done,s2bar);persist("s2saved");}));
+
+/* ---------- Screen navigation ---------- */
+let current="intro";
+function show(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+name).classList.add("active");
+  current=name;
+  window.scrollTo(0,0);
+  try{ const d=JSON.parse(localStorage.getItem(STORE)||"{}"); d.screen=name; localStorage.setItem(STORE,JSON.stringify(d)); }catch(e){}
+}
+document.getElementById("startBtn").onclick = ()=>show("s1");
+document.getElementById("toS2Btn").onclick = ()=>show("s2");
+
+/* ---------- Submit ---------- */
+function collect(fields){
+  return fields.map(f=>({n:Number(f.dataset.n), q:f.dataset.q, a:f.value.trim()})).filter(r=>r.a.length>0);
+}
+async function send(rows, sectionName){
+  if(SUBMIT_URL.indexOf("PASTE_")===0){ return true; } // not configured yet → preview mode
+  await fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:JSON.stringify({section:sectionName, submittedAt:new Date().toISOString(), rows})});
+  return true;
+}
+function wireSubmit(btnId, errId, fields, sectionName, onDone){
+  const btn=document.getElementById(btnId), err=document.getElementById(errId);
+  btn.onclick = async ()=>{
+    err.style.display="none";
+    const rows=collect(fields);
+    if(rows.length===0 && !confirm("هنوز چیزی ننوشته‌اید. مطمئنید می‌خواهید ادامه دهید؟")) return;
+    const label=btn.textContent; btn.disabled=true; btn.textContent="در حالِ ثبت…";
+    try{ await send(rows, sectionName); onDone(); }
+    catch(e){ err.style.display="block"; btn.disabled=false; btn.textContent=label; }
+  };
+}
+wireSubmit("s1submit","s1err",s1fields,"بخش یک", ()=>show("bridge"));
+wireSubmit("s2submit","s2err",s2fields,"بخش دو", ()=>show("done"));
+
+/* ---------- Boot ---------- */
+const last = restore();
+refreshAll();
+if(last && document.getElementById("screen-"+last)) show(last);
+</script>
+</body>
+</html>
